@@ -24,7 +24,7 @@ class Pencere(QWidget):
         duzen = QVBoxLayout()
         for ad in ["ARM", "TAKEOFF", "MOVE", "LAND", "DISARM"]:
             buton = QPushButton(ad)
-            buton.clicked.connect(lambda control, a=ad: self.komut_istegi.emit(a))
+            buton.clicked.connect(lambda a=ad: self.komut_istegi.emit(a))
             duzen.addWidget(buton)
         self.setLayout(duzen)
 
