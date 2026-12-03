@@ -1,8 +1,9 @@
 import sys
 import json
 import paho.mqtt.client as mqtt
-from PyQt6.QtCore import QObject, QThread, pyqtSignal
+from PyQt6.QtCore import QObject, QThread, pyqtSignal, QTimer
 from PyQt6.QtWidgets import QApplication, QPushButton, QVBoxLayout, QWidget
+import time
 
 BROKER = "test.mosquitto.org"
 PORT = 1883
@@ -13,16 +14,25 @@ class MqttIsci(QObject):
     """MQTT işlerini GUI'den ayrı bir thread'de yapar."""
 
     def baglan(self):
+
+        
         # Thread başlayınca çalışır, broker'a bağlanır
         self.client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
         self.client.connect(BROKER, PORT, 60)
         self.client.loop_start()
+        
+        self.timer = QTimer()
+        self.timer.timeout.connect(self.zaman_yolla)    
+        self.timer.start(1000)
 
     def komut_gonder(self, komut):
         # Gelen komutu JSON yapıp broker'a yayınlar
         mesaj = json.dumps({"komut": komut})
         self.client.publish(TOPIC, mesaj)
 
+    def zaman_yolla(self):#şahsi deney
+        mesaj = json.dumps({"komut": "TIME", "timestamp": time.time()})
+        self.client.publish(TOPIC, mesaj)
 
 class Pencere(QWidget):
     # Butonlardan işçiye komut taşıyan sinyal
@@ -62,6 +72,8 @@ class Pencere(QWidget):
         self.thread.started.connect(self.isci.baglan)
         self.komut_istegi.connect(self.isci.komut_gonder)
         self.thread.start()
+
+       
 
     # Butona basılınca çalışan metotlar: sadece sinyali tetikler
     def arm_bas(self):
